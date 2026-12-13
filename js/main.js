@@ -5,7 +5,7 @@ import { makeBlock, hashSeed } from './trials.js';
 import { Logger } from './logger.js';
 import { Input } from './input.js';
 import { BodyMap } from './mapping.js';
-import { BlastGame } from './training.js';
+import { DrumGame } from './training.js';
 
 // ---------- renderer / camera ----------
 const renderer = new THREE.WebGLRenderer({ antialias: true });
@@ -22,7 +22,7 @@ scene.add(camera);
 const exp = new ExperimentScene(scene);
 const input = new Input(renderer);
 const bodyMap = new BodyMap(exp);
-const game = new BlastGame(exp, bodyMap);
+const game = new DrumGame(exp, bodyMap, input);
 
 window.addEventListener('resize', () => {
   camera.aspect = window.innerWidth / window.innerHeight;
@@ -78,6 +78,7 @@ async function prepareSession() {
 }
 
 async function startXR() {
+  game.initAudio(); // inside the click, so sound is allowed
   await prepareSession();
   const session = await navigator.xr.requestSession('immersive-vr', { optionalFeatures: ['local-floor'] });
   session.addEventListener('end', () => { if (state !== 'done') finishSession('ended early'); });
@@ -87,6 +88,7 @@ async function startXR() {
 }
 
 async function startDesktop() {
+  game.initAudio();
   desktopMode = true;
   await prepareSession();
   pendingCalibrate = true;
@@ -129,7 +131,7 @@ function instructionText() {
   if (cfg.phase === 'pre') {
     return ['ניסוי נקודת מבט', 'קובייה תופיע על השולחן', 'לחצ/י לפי המיקום שלה ביחס לדמות', map, 'התעלם/י מהמילה · טריגר להתחלה'];
   }
-  return ['ניסוי נקודת מבט', 'פוצץ/י קוביות: כוון/י את הקרן מהשלט של הדמות לקובייה ולחצ/י טריגר', 'אחר כך: לחצ/י לפי מיקום הקובייה ביחס לדמות · ' + map,
+  return ['ניסוי נקודת מבט', 'תיפוף: הכה/י בתוף שנדלק בעזרת המקלות של הדמות', 'אחר כך: לחצ/י לפי מיקום הקובייה ביחס לדמות · ' + map,
     'grip = איפוס הידיים בכל רגע', 'החזק/י את הידיים לפנים בנוחות ולחצ/י טריגר להתחלה'];
 }
 
@@ -202,7 +204,7 @@ function endBlock(now) {
 function finishSession(reason) {
   if (state === 'done') return;
   state = 'done';
-  game.group.visible = false;
+  if (game.group.visible) game.stop(performance.now());
   exp.hideStim(); exp.fixation.visible = false; exp.hideHud();
   exp.setPanel(['סיימנו את החלק הזה', 'תודה!']);
   logger.finishSession({ endReason: reason, blocks }, game.events);

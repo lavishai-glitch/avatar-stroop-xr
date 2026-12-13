@@ -5,13 +5,13 @@ export const WORDS = { near: 'קרוב', far: 'רחוק', neutral: '####' };
 // Geometry in metres, in the "scene frame": participant at the origin facing -Z,
 // +X to the participant's right. The scene root is aligned to the head on calibration.
 export const GEOM = {
-  tableDist: 1.5,       // horizontal distance from the head to the table centre P
+  tableDist: 1.8,       // horizontal distance from the head to the table centre P
   tableSize: 1.0,
   tableBelowEye: 0.5,   // table top = calibrated eye height - this
   avatarOffset: 0.72,   // avatar seat distance from P along X (avatar faces P); close enough to reach the table
-  stimOffset: 0.35,     // stimulus cube: P -/+ this along the avatar's line of sight (near / far for the avatar)
+  stimOffset: 0.25,     // stimulus cube: P -/+ this along the avatar's line of sight (near / far for the avatar)
   stimCube: 0.12,       // stimulus cube edge
-  stimLift: 0.10,       // cube bottom above the table
+  stimLift: 0.14,       // cube bottom above the table (clears the avatar's hands and sticks)
   fixAboveTable: 0.20,
 };
 
@@ -28,11 +28,10 @@ export const TIMING = {   // milliseconds unless noted
 export const TRAINING = {
   mainSeconds: 300,       // first training of a post-training session
   topUpSeconds: 45,       // before each later block
-  activeCubes: 3,         // cubes on the table at once
-  cubeSize: 0.08,
-  respawnMs: 500,         // a blasted cube reappears elsewhere after this
-  spawnForward: [0.6, 1.15],  // spawn range from the avatar's shoulders, metres forward...
-  spawnLateral: 0.38,         // ...and +/- this to the sides (always kept on the table)
+  stickLength: 0.36,      // drumstick length beyond the fist (m)
+  targetTimeoutMs: 3000,  // a lit drum goes dark (miss) after this
+  nextTargetMs: 350,      // pause before the next drum lights up
+  rearmHeight: 0.025,     // the stick tip must rise this far above a head before it can hit it again
 };
 
 // Controller -> avatar hand mapping (relative; metres in the avatar's frame, from its shoulder centre)
@@ -45,6 +44,7 @@ export const MAPPING = {
   nearBodySide: 0.06,    // ...it must stay at least this far on its own side
   aboveTable: 0.05,      // wrist never lower than table top + this
   maxUp: 0.20,           // wrist never higher than shoulders + this
+  minUpNoTable: -0.55,   // lowest wrist (from the shoulders) while the table is hidden (drumming)
 };
 
 // Avatar side per block (avatar on the participant's Right / Left).

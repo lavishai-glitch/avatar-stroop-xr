@@ -22,6 +22,15 @@ export class Input {
     session.addEventListener('selectend', set(false));
   }
 
+  // Short vibration on a controller (no-op where unsupported).
+  pulse(hand, intensity = 0.6, ms = 40) {
+    const gp = this.srcs && this.srcs[hand] && this.srcs[hand].gamepad;
+    try {
+      if (gp && gp.hapticActuators && gp.hapticActuators[0]) gp.hapticActuators[0].pulse(intensity, ms);
+      else if (gp && gp.vibrationActuator) gp.vibrationActuator.playEffect('dual-rumble', { duration: ms, strongMagnitude: intensity, weakMagnitude: intensity });
+    } catch (e) { /* ignore */ }
+  }
+
   read() {
     const out = {};
     const xr = this.renderer.xr;
@@ -31,6 +40,7 @@ export class Input {
     if (session) this._hookSession(session);
 
     const found = {};
+    this.srcs = {};
     if (session && frame && ref) {
       this.diag.sources = session.inputSources.length;
       this.diag.hands = 0;
@@ -38,6 +48,7 @@ export class Input {
         const h = src.handedness;
         if (h !== 'left' && h !== 'right') continue;
         if (src.hand) this.diag.hands++;
+        this.srcs[h] = src;
         const space = src.gripSpace || src.targetRaySpace;
         const pose = space ? frame.getPose(space, ref) : null;
         const rayPose = src.targetRaySpace ? frame.getPose(src.targetRaySpace, ref) : null;
