@@ -48,6 +48,10 @@ Both come from the three.js repository examples. Check their licences (Ready Pla
 
 The arms use two-bone IK toward the mapped controller position. Wrist rotation is not mapped yet: the hand follows the forearm. The head copies the participant's head rotation (mirrored in mirror mode).
 
+## Updating / cache
+
+The Quest browser caches the JS files. Every release is stamped with a version (`python3 stamp.py <version>`), which adds `?v=<version>` to every module URL through the import map. The version is shown at the bottom of the setup page and on the VR panel. If the headset still shows an old version, open the page with any new query, e.g. `.../avatar-stroop-xr/?r=2`.
+
 ## Desktop test
 
 Desktop mode works in any browser. Space starts a block. The arrows and PgUp/PgDn move the right "controller". G grabs, 1/2 press A/B, R re-centres, and Esc ends the session.

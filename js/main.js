@@ -6,6 +6,7 @@ import { Logger } from './logger.js';
 import { Input } from './input.js';
 import { BodyMap } from './mapping.js';
 import { DrumGame } from './training.js';
+import { VERSION } from './version.js';
 
 // ---------- renderer / camera ----------
 const renderer = new THREE.WebGLRenderer({ antialias: true });
@@ -143,7 +144,7 @@ function diagLine() {
   return `שלט ימין ${d.right ? '✓' : '✗'} · שלט שמאל ${d.left ? '✓' : '✗'}`;
 }
 function showInstructions() {
-  const lines = [...instructionText(), diagLine()].filter(Boolean);
+  const lines = [...instructionText(), diagLine(), `גרסה ${VERSION}`].filter(Boolean);
   const key = lines.join('|');
   if (key !== panelKey) { panelKey = key; exp.setPanel(lines); }
 }
@@ -334,7 +335,7 @@ $('btnDesktop').addEventListener('click', () => startDesktop().catch((e) => ui.s
   const ok = navigator.xr && await navigator.xr.isSessionSupported('immersive-vr').catch(() => false);
   $('btnXR').disabled = !ok;
   ui.status(ok ? 'Ready. Fill in the session details and press Enter VR.' : 'WebXR VR not available here: use desktop test mode.');
-  exp.setPanel(['ניסוי נקודת מבט', 'ממתין להתחלה']);
+  exp.setPanel(['ניסוי נקודת מבט', 'ממתין להתחלה', `גרסה ${VERSION}`]);
   try { await exp.loadAvatar(AVATARS[$('avatarModel').value]); exp.avatarModel = $('avatarModel').value; } catch (e) { ui.status('Avatar failed to load: ' + e.message); }
 })();
 
